@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch, onUnmounted } from "vue";
 import api, { baseURL } from "../api";
-import { Track } from "@accentor/api-client-js";
+import { Track, NotFoundError } from "@accentor/api-client-js";
 import { PlayIcon, PauseIcon } from "@heroicons/vue/24/outline";
 import Progress from "./ProgressCircle.vue";
 import { ArrowRightIcon } from "@heroicons/vue/24/outline";
@@ -70,13 +70,10 @@ onMounted(async () => {
 
     trackInfo.value = info;
   } catch (error) {
-    if (
-      error &&
-      typeof error === "object" &&
-      (error as { [key: string]: string })["not_found"] !== undefined
-    ) {
+    if (error instanceof NotFoundError) {
       errorState.value = ErrorState.TrackMissing;
-      return;
+    } else {
+      errorState.value = ErrorState.Unknown;
     }
   }
 });
